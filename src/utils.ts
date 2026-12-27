@@ -125,7 +125,7 @@ export function sanitizeInitialValues(initialValues: unknown) {
 
       const relations = record ? record[kRelationMap] : undefined
 
-      return Object.fromEntries(
+      const sanitized = Object.fromEntries(
         Reflect.ownKeys(value).map((key) => {
           const childValue = value[key as keyof typeof value]
           const childPath = path.concat(key)
@@ -162,6 +162,12 @@ export function sanitizeInitialValues(initialValues: unknown) {
           return [key, sanitize(childValue, childPath)]
         }),
       )
+
+      if (record && !isRevisit) {
+        visited.delete(record[kPrimaryKey])
+      }
+
+      return sanitized
     }
 
     return value
